@@ -1,0 +1,11 @@
+const express=require('express');const fs=require('fs');const path=require('path');
+const app=express();app.use(express.json());app.use(express.static('public'));
+const DB=path.join(__dirname,'data.json');
+let db=fs.existsSync(DB)?JSON.parse(fs.readFileSync(DB)):{students:[],attendance:[]};
+const save=()=>fs.writeFileSync(DB,JSON.stringify(db,null,2));
+app.get('/api/students',(req,res)=>res.json(db.students));
+app.post('/api/students',(req,res)=>{const s={id:Date.now(),name:req.body.name,phone:req.body.phone,fee:Number(req.body.fee||0),paid:false};db.students.push(s);save();res.json(s)});
+app.post('/api/attendance',(req,res)=>{db.attendance.push({studentId:req.body.studentId,date:new Date().toISOString().slice(0,10),present:true});save();res.json({ok:true})});
+app.post('/api/pay/:id',(req,res)=>{const s=db.students.find(x=>x.id==req.params.id);if(s)s.paid=true;save();res.json(s)});
+app.get('/api/stats',(req,res)=>res.json({students:db.students.length,presentToday:db.attendance.filter(a=>a.date===new Date().toISOString().slice(0,10)).length,pendingFees:db.students.filter(s=>!s.paid).reduce((a,s)=>a+s.fee,0)}));
+app.listen(3000,()=>console.log('TrackMate running at http://localhost:3000'));
