@@ -8,7 +8,5 @@ Built with Node.js + Express.
 - Track monthly fees and pending payments
 - Dashboard stats
 
-## Run
-npm install
-npm start
-Open http://localhost:3000
+## Run LIVE LINK - 
+https://sachin-sde12.github.io/TrackMate/
